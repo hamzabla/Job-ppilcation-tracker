@@ -61,11 +61,11 @@ class TestApplicationEndpoints:
     
     def test_get_application_by_id_success(self, client, sample_application):
         """Test getting a single application by ID"""
-        response = client.get(f"/api/v1/applications/{sample_application.id}")
+        response = client.get(f"/api/v1/applications/{sample_application['id']}")
         
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
-        assert data["id"] == sample_application.id
+        assert data["id"] == sample_application["id"]
         assert data["company_name"] == "Google"
         assert data["status"] == "In Progress"
     
@@ -160,7 +160,7 @@ class TestApplicationEndpoints:
         }
         
         response = client.put(
-            f"/api/v1/applications/{sample_application.id}",
+            f"/api/v1/applications/{sample_application['id']}",
             json=update_data
         )
         
@@ -193,7 +193,7 @@ class TestApplicationEndpoints:
         }
         
         response = client.put(
-            f"/api/v1/applications/{sample_application.id}",
+            f"/api/v1/applications/{sample_application['id']}",
             json=update_data
         )
         
@@ -201,14 +201,14 @@ class TestApplicationEndpoints:
     
     def test_delete_application_success(self, client, sample_application):
         """Test deleting an existing application"""
-        response = client.delete(f"/api/v1/applications/{sample_application.id}")
+        response = client.delete(f"/api/v1/applications/{sample_application['id']}")
         
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["message"] == "Application deleted successfully"
         
         # Verify it's deleted
-        get_response = client.get(f"/api/v1/applications/{sample_application.id}")
+        get_response = client.get(f"/api/v1/applications/{sample_application['id']}")
         assert get_response.status_code == status.HTTP_404_NOT_FOUND
     
     def test_delete_application_not_found(self, client):

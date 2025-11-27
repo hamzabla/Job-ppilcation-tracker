@@ -1,7 +1,7 @@
 # tests/conftest.py - Pytest configuration and fixtures
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
@@ -27,6 +27,21 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 Base.metadata.create_all(bind=engine)
 
 
+@pytest.fixture(scope="function", autouse=True)
+def clear_database():
+    """Clear all data from tables before each test"""
+    connection = engine.connect()
+    transaction = connection.begin()
+    
+    # Delete all data from tables
+    for table in reversed(Base.metadata.sorted_tables):
+        connection.execute(table.delete())
+    
+    transaction.commit()
+    connection.close()
+    yield
+    
+
 def override_get_db():
     """Override database dependency for testing"""
     try:
@@ -39,15 +54,11 @@ def override_get_db():
 @pytest.fixture(scope="function")
 def db_session():
     """Create a fresh database session for each test - for repository tests"""
-    connection = engine.connect()
-    transaction = connection.begin()
-    session = Session(bind=connection)
+    session = TestingSessionLocal()
     
     yield session
     
     session.close()
-    transaction.rollback()
-    connection.close()
 
 
 @pytest.fixture(scope="function")
